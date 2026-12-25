@@ -12,15 +12,33 @@ export const spaService = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: "duration",
+      title: "Thời lượng",
+      type: "string",
+      description: 'Ví dụ: "30 phút"',
+    }),
+    defineField({
       name: "price",
       title: "Giá hiển thị",
       type: "string",
-      description: 'Ví dụ: "$45 / 60 phút"',
+      description: 'Ví dụ: "350.000 VNĐ". Để trống thì trang không hiện giá.',
     }),
     defineField({
       name: "desc",
       title: "Mô tả",
       type: "text",
+    }),
+    defineField({
+      name: "suitableFor",
+      title: "Đối tượng phù hợp",
+      type: "text",
+      rows: 3,
+    }),
+    defineField({
+      name: "note",
+      title: "Lưu ý",
+      type: "text",
+      rows: 3,
     }),
     defineField({
       name: "tags",
@@ -38,6 +56,6 @@ export const spaService = defineType({
     }),
   ],
   preview: {
-    select: { title: "title", media: "image" },
+    select: { title: "title", subtitle: "duration", media: "image" },
   },
 });
