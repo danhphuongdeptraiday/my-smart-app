@@ -373,6 +373,32 @@ export const nhaHangPage = defineType({
       of: [{ type: "menuCategory" }],
       initialValue: MENU_CATEGORIES_INITIAL_VALUE,
     }),
+    defineField({
+      name: "menuGallery",
+      title: "Ảnh món ăn (lật trang)",
+      description:
+        "Hiện trong khung ảnh dưới danh sách món, khách lướt ngang để xem. Mỗi ảnh là một trang, kéo thả để đổi thứ tự.",
+      type: "array",
+      group: "menu",
+      of: [
+        {
+          name: "menuGalleryItem",
+          title: "Ảnh món ăn",
+          type: "object",
+          fields: [
+            defineField({
+              name: "image",
+              title: "Ảnh",
+              type: "image",
+              options: { hotspot: true },
+              validation: (rule) => rule.required(),
+            }),
+            defineField({ name: "name", title: "Tên món", type: "string" }),
+          ],
+          preview: { select: { title: "name", media: "image" } },
+        },
+      ],
+    }),
 
     // Events & Functions
     defineField({

@@ -40,7 +40,7 @@ export default function ReviewsCarousel({ reviews }: { reviews: ReviewCard[] }) 
         {reviews.map((review) => (
           <div
             key={review.author}
-            className="flex h-full w-[85%] shrink-0 snap-start flex-col bg-surface p-6 md:w-[calc((100%-48px)/3)] md:p-8"
+            className="flex h-full min-h-[280px] w-[85%] shrink-0 snap-start flex-col bg-surface p-6 md:w-[calc((100%-48px)/3)] md:p-8"
           >
             <div className="mb-3 flex items-center gap-3">
               <div

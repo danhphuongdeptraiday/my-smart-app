@@ -1,6 +1,9 @@
 import Image from "next/image";
 import QuoteSection from "@/components/QuoteSection";
 import MenuTabs, { type MenuCategoryGroup } from "@/components/MenuTabs";
+import RestaurantImageGallery, {
+  type RestaurantGalleryImage,
+} from "@/components/RestaurantImageGallery";
 import { client } from "@/sanity/client";
 import { urlFor } from "@/sanity/image";
 import type { Image as SanityImage } from "sanity";
@@ -24,6 +27,7 @@ const NHA_HANG_QUERY = `*[_type == "nhaHangPage"][0]{
   menuSectionTitle,
   menuSectionDesc,
   menuCategories,
+  menuGallery,
   eventsImage,
   eventsEyebrow,
   eventsTitle,
@@ -39,6 +43,11 @@ type EventFeatureDoc = {
   desc?: string;
 };
 
+type MenuGalleryItemDoc = {
+  name?: string;
+  image?: SanityImage;
+};
+
 type NhaHangPageData = {
   heroImage?: SanityImage;
   heroTitle?: string;
@@ -52,6 +61,7 @@ type NhaHangPageData = {
   menuSectionTitle?: string;
   menuSectionDesc?: string;
   menuCategories?: MenuCategoryGroup[];
+  menuGallery?: MenuGalleryItemDoc[];
   eventsImage?: SanityImage;
   eventsEyebrow?: string;
   eventsTitle?: string;
@@ -94,6 +104,35 @@ export default async function NhaHangPage() {
   const eventsImageUrl = data?.eventsImage
     ? urlFor(data.eventsImage).width(1200).quality(80).url()
     : FALLBACK_EVENTS_IMAGE_URL;
+  const galleryImages = (data?.menuGallery ?? []).flatMap<RestaurantGalleryImage>(
+    ({ name, image }) => {
+      if (!image?.asset) return [];
+      const label = name || "Món ăn Lá Dao";
+      // Sanity asset ids end with the pixel size, e.g. "image-<hash>-1646x3368-jpg".
+      const [, width, height] = image.asset._ref?.match(/-(\d+)x(\d+)-/) ?? [];
+      return [
+        {
+          src: urlFor(image).width(1600).fit("max").quality(80).url(),
+          alt: label,
+          label,
+          aspectRatio: width && height ? Number(width) / Number(height) : undefined,
+        },
+      ];
+    }
+  );
+  const fallbackGalleryImages: RestaurantGalleryImage[] = [
+    {
+      src: heroImageUrl,
+      alt: "Không gian và ẩm thực nhà hàng Lá Dao",
+      label: "Ẩm thực Lá Dao",
+    },
+    {
+      src: eventsImageUrl,
+      alt: "Không gian nhà hàng Lá Dao dành cho các buổi gặp gỡ",
+      label: "Không gian nhà hàng",
+    },
+  ];
+
   const eventsEyebrow = data?.eventsEyebrow || "Sự kiện & Tiệc";
   const eventsTitle = data?.eventsTitle || "Những buổi gặp gỡ thân mật trên mây";
   const eventsBody =
@@ -134,9 +173,9 @@ export default async function NhaHangPage() {
             <button className="bg-primary text-surface px-6 md:px-8 py-3 md:py-4 text-sm tracking-wide hover:bg-secondary transition-colors">
               {heroPrimaryButtonLabel}
             </button>
-            <button className="border border-surface text-surface px-6 md:px-8 py-3 md:py-4 text-sm tracking-wide hover:bg-surface/10 transition-colors">
+            <a href="#menu" className="border border-surface text-surface px-6 md:px-8 py-3 md:py-4 text-sm tracking-wide hover:bg-surface/10 transition-colors">
               {heroSecondaryButtonLabel}
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -159,7 +198,7 @@ export default async function NhaHangPage() {
       </section>
 
       {/* Menu */}
-      <section className="bg-surface-container-low py-16 md:py-28">
+      <section id="menu" className="bg-surface-container-low py-16 md:py-28">
         <div className="mx-auto max-w-[1280px] px-margin-mobile md:px-margin-desktop">
           <div className="mb-12 text-center md:mb-16">
             <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-secondary">
@@ -173,6 +212,9 @@ export default async function NhaHangPage() {
             </p>
           </div>
           <MenuTabs categories={menuCategories} />
+          <RestaurantImageGallery
+            images={galleryImages.length > 0 ? galleryImages : fallbackGalleryImages}
+          />
         </div>
       </section>
 
@@ -209,9 +251,9 @@ export default async function NhaHangPage() {
                   </div>
                 ))}
               </div>
-              <button className="bg-primary text-surface px-8 md:px-10 py-4 md:py-5 text-sm tracking-wide hover:bg-secondary transition-all hover:scale-105">
+              {/* <button className="bg-primary text-surface px-8 md:px-10 py-4 md:py-5 text-sm tracking-wide hover:bg-secondary transition-all hover:scale-105">
                 {eventsButtonLabel}
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
