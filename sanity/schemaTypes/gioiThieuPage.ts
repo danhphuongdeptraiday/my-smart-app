@@ -44,6 +44,7 @@ export const gioiThieuPage = defineType({
     // Bản Tả Van
     defineField({
       name: "talVanEyebrow",
+      hidden: true, // no longer shown on the page
       title: "Nhãn nhỏ",
       type: "string",
       group: "talVan",
@@ -81,13 +82,6 @@ export const gioiThieuPage = defineType({
       initialValue:
         "Vẻ đẹp của bản Tả Van hiện lên như một bức tranh đầy thơ mộng của Thung Lũng Mường Hoa, nơi con người và thiên nhiên hòa quyện làm một. Đập vào mắt du khách là những thửa ruộng bậc thang uốn lượn mềm mại, thay màu áo mới theo từng mùa: khi thì xanh mướt sức sống thì con gái, lúc lại nhuộm sắc vàng óng ả, thơm hương lúa chín dưới ánh nắng vàng hanh hao. Thấp thoáng giữa làn sương mờ ảo là dòng suối Mường Hoa róc rách chảy qua những hòn đá cuội, uốn lượn ôm trọn lấy những thửa ruộng bậc thang. Đến với Tả Van, ta như được trút bỏ mọi muộn phiền để đắm mình vào không gian yên bình, hít hà không khí trong lành.",
     }),
-    defineField({
-      name: "beautyImage",
-      title: "Ảnh minh hoạ",
-      type: "image",
-      options: { hotspot: true },
-      group: "talVan",
-    }),
 
     // Văn hoá
     defineField({
@@ -119,6 +113,8 @@ export const gioiThieuPage = defineType({
             "Vẽ sáp ong là nghệ thuật thủ công truyền thống sử dụng sáp nóng vẽ hoa văn lên vải trước khi nhuộm chàm, tạo nên những họa tiết sắc nét mang đậm bản sắc văn hóa của người H'Mông.",
         }),
         defineField({ name: "image", title: "Ảnh", type: "image", options: { hotspot: true } }),
+        defineField({ name: "credit", title: "Nguồn ảnh (nếu là ảnh mượn)", type: "string" }),
+        defineField({ name: "creditUrl", title: "Link nguồn ảnh", type: "url" }),
       ],
     }),
     defineField({
@@ -143,6 +139,8 @@ export const gioiThieuPage = defineType({
             "Tắm lá thuốc là nét văn hóa y học độc đáo của người Dao đỏ, sử dụng bài thuốc từ hàng chục loại thảo mộc rừng giúp thải độc, lưu thông khí huyết và phục hồi sức khỏe.",
         }),
         defineField({ name: "image", title: "Ảnh", type: "image", options: { hotspot: true } }),
+        defineField({ name: "credit", title: "Nguồn ảnh (nếu là ảnh mượn)", type: "string" }),
+        defineField({ name: "creditUrl", title: "Link nguồn ảnh", type: "url" }),
       ],
     }),
     defineField({
@@ -167,6 +165,8 @@ export const gioiThieuPage = defineType({
             "Giã bánh dày là nét đẹp văn hóa truyền thống của người Giáy, trong đó xôi nếp nương chín nóng được giã nhuyễn trong cối đá để tạo thành khối bột mịn, dẻo thơm, dùng làm lễ vật cúng tổ tiên và thết đãi khách quý.",
         }),
         defineField({ name: "image", title: "Ảnh", type: "image", options: { hotspot: true } }),
+        defineField({ name: "credit", title: "Nguồn ảnh (nếu là ảnh mượn)", type: "string" }),
+        defineField({ name: "creditUrl", title: "Link nguồn ảnh", type: "url" }),
       ],
     }),
 
@@ -199,6 +199,7 @@ export const gioiThieuPage = defineType({
     // Câu chuyện Lá Dao
     defineField({
       name: "storyEyebrow",
+      hidden: true, // no longer shown on the page
       title: "Nhãn nhỏ",
       type: "string",
       group: "story",
@@ -218,36 +219,14 @@ export const gioiThieuPage = defineType({
       rows: 4,
       group: "story",
       initialValue:
-        "Có những nơi, chỉ cần bạn vừa chạm bước qua cánh cửa, mọi mệt mỏi đường dài bỗng chốc được trút bỏ lại phía sau. Lá Dao Spa ở bản Tả Van đối với tôi chính là một nơi như thế.",
+        "Tọa lạc ngay giữa lòng bản Tả Van - Sa Pa, Lá Dao mang đến một tổ hợp trải nghiệm trọn vẹn cho kỳ nghỉ của bạn: nghỉ ngơi tại homestay bình yên, thưởng thức ẩm thực Tây Bắc và thư giãn với dịch vụ spa, tắm lá thuốc.",
     }),
     defineField({
       name: "storyBlocks",
-      title: "Các đoạn câu chuyện",
+      title: "Spa, Nhà hàng, Homestay",
       type: "array",
       group: "story",
       of: [{ type: "storyBlock" }],
-      initialValue: [
-        {
-          label: "Không gian & Hương thơm",
-          body: "Thứ đầu tiên chạm vào bạn không phải là một hình ảnh, mà là một làn hương. Đó là mùi thơm ấm nồng của Lá Thuốc đan xen với mùi tinh dầu thiên nhiên thoang thoảng trong không khí. Chỉ cần hít một hơi thật sâu, lồng ngực bỗng nhẹ bẫng, và tinh thần đang căng cứng sau những chuyến đi bỗng chốc được khoan khoái, dịu lại một cách kỳ lạ.",
-        },
-        {
-          label: "Chất liệu mộc mạc",
-          body: "Để tạo nên không gian này, chúng tôi chọn cách lắng nghe tiếng nói của những chất liệu nguyên bản nhất. Bạn sẽ tìm thấy ở đây sự đối thoại nhịp nhàng giữa hai chất liệu mộc mạc của Tây Bắc: những vách tre đan thủ công ấm áp, dẻo dai và những mảng vách đất nện dày dặn. Những vết nứt tự nhiên trên bề mặt vách đất không phải là khuyết điểm, mà là những nét vẽ của thời gian, giữ lại cái hồn thô mộc, nguyên sơ của đất mẹ Tả Van. Lá Dao, trong từng góc nhỏ nhất của vách đất, vách tre và khoảng trời xanh mướt ngoài kia, được dựng lên không chỉ để làm đẹp, mà để ôm ấp lấy bạn trong một trải nghiệm chữa lành trọn vẹn.",
-        },
-        {
-          label: "Quầy bar",
-          body: "Chúng tôi không cố gắng tạo ra những thức uống xa lạ. Tại quầy bar của Lá Dao, sự xa xỉ nằm ở cách chúng tôi nâng niu những điều bình dị nhất. Một ly nước ép hay sinh tố không đơn thuần là thức quả giải khát, mà là sự chắt lọc tinh túy từ những trái cây chín mọng, tươi sạch. Tách cà phê sớm mai của bạn mang hương thơm nồng nàn, cộng hưởng với vị ấm áp của sương sớm Tả Van. Nhấm nháp từng ngụm chậm rãi, lắng nghe tiếng suối rì rào phía xa, bạn sẽ nhận ra: một món đồ uống quen thuộc, khi được thưởng thức giữa đất trời yên bình này, bỗng trở nên đậm vị và đáng nhớ đến lạ kỳ.",
-        },
-        {
-          label: "Ẩm thực",
-          body: "Gian bếp của Lá Dao là nơi chúng tôi tôn vinh những sản vật thuần khiết nhất mà đất mẹ Sapa ban tặng, được chế biến bằng cả sự trân trọng đối với văn hóa ẩm thực bản địa. Chúng tôi mang đến bàn ăn của bạn những lát cá hồi, cá tầm tươi rói, thớ thịt săn chắc ngọt lịm từ dòng suối sạch trên rừng. Đó là đĩa rau dớn rừng mộc mạc, giòn sần sật được bà con bản địa lặn lội ven suối, trong rừng hái về, hay món khâu nhục béo ngậy, mềm tan như sóng sánh hương vị của những ngày hội bản. Bạn sẽ tìm thấy vị ngọt thơm nguyên bản của món cá nướng bản Đáy, được ướp đẫm hương vị cay tê dịu nhẹ của hạt mắc khén và mùi thơm nồng nàn đặc trưng của hạt dổi – những \"hạt ngọc\" của rừng già Tây Bắc.\n\nNhững thức quà kể trên mới chỉ là vài nét phác thảo mộc mạc trên bức tranh ẩm thực phong phú của gian bếp Lá Dao. Thực đơn của chúng tôi vẫn còn ẩn chứa vô vàn phong vị bất ngờ khác của núi rừng Tây Bắc theo từng mùa trong năm. Hãy đến với Lá Dao, ngồi bên bàn ăn lộng gió và để chính các giác quan của bạn tự mình khám phá trọn vẹn hành trình mỹ vị này.\n\nKhông cầu kỳ, không hoa mỹ, ẩm thực tại Lá Dao là sự kết nối chân thật nhất giữa bàn ăn và cuộc sống mộc mạc của bản làng. Ăn một bữa cơm lành trong không gian mở hướng ra thung lũng, bạn sẽ cảm nhận được trọn vẹn vị của nắng, gió và lòng hiếu khách nơi đây.",
-        },
-        {
-          label: "Homestay",
-          body: "Chúng tôi không cố tạo ra những phòng nghỉ xa hoa hay lộng lẫy. Tại homestay của Lá Dao, niềm kiêu hãnh của chúng tôi nằm ở sự giản dị, tinh tươm và lòng hiếu khách chân thành nhất của người Tả Van. Bước vào căn phòng của Lá Dao, điều đầu tiên đón nhận bạn là cảm giác nhẹ nhõm từ một không gian luôn được chăm chút sạch sẽ, ngăn nắp. Điểm xuyết trên nền gỗ tối màu là những sắc màu rực rỡ của họa tiết thổ cẩm thủ công được thêu dệt tỉ mỉ. Mỗi hoa văn nhỏ trên gối, trên rèm như một lời thì thầm về nét đẹp văn hóa bản địa duyên dáng, sưởi ấm cho không gian nhỏ giữa những đêm lạnh sương mù thung lũng. Tại đây, sự sang trọng được định nghĩa lại bằng một buổi sáng bình yên: mở cửa ra là bản làng Tả Van thu vào tầm mắt, hít căng lồng ngực bầu không khí trong lành, và cảm nhận sự ấm cúng như đang ở trong chính ngôi nhà của mình.",
-        },
-      ],
     }),
 
     // Sứ mệnh

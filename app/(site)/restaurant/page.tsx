@@ -1,9 +1,8 @@
 import Image from "next/image";
 import QuoteSection from "@/components/QuoteSection";
-import MenuTabs, { type MenuCategoryGroup } from "@/components/MenuTabs";
-import RestaurantImageGallery, {
-  type RestaurantGalleryImage,
-} from "@/components/RestaurantImageGallery";
+import PhotoMosaic, { type MosaicPhoto } from "@/components/PhotoMosaic";
+import MenuGalleryTabs from "@/components/MenuGalleryTabs";
+import type { RestaurantGalleryImage } from "@/components/RestaurantImageGallery";
 import { client } from "@/sanity/client";
 import { urlFor } from "@/sanity/image";
 import type { Image as SanityImage } from "sanity";
@@ -11,7 +10,6 @@ import {
   FALLBACK_HERO_IMAGE_URL,
   FALLBACK_EVENTS_IMAGE_URL,
   FALLBACK_EVENTS_FEATURES,
-  FALLBACK_MENU_CATEGORIES,
 } from "@/data/fallbacks/restaurant";
 
 const NHA_HANG_QUERY = `*[_type == "nhaHangPage"][0]{
@@ -23,11 +21,13 @@ const NHA_HANG_QUERY = `*[_type == "nhaHangPage"][0]{
   introEyebrow,
   introTitle,
   introBody,
+  spaceTitle,
+  spacePhotos,
   menuSectionEyebrow,
   menuSectionTitle,
   menuSectionDesc,
-  menuCategories,
   menuGallery,
+  drinkGallery,
   eventsImage,
   eventsEyebrow,
   eventsTitle,
@@ -48,6 +48,11 @@ type MenuGalleryItemDoc = {
   image?: SanityImage;
 };
 
+type SpacePhotoDoc = {
+  alt?: string;
+  image?: SanityImage;
+};
+
 type NhaHangPageData = {
   heroImage?: SanityImage;
   heroTitle?: string;
@@ -57,11 +62,13 @@ type NhaHangPageData = {
   introEyebrow?: string;
   introTitle?: string;
   introBody?: string;
+  spaceTitle?: string;
+  spacePhotos?: SpacePhotoDoc[];
   menuSectionEyebrow?: string;
   menuSectionTitle?: string;
   menuSectionDesc?: string;
-  menuCategories?: MenuCategoryGroup[];
   menuGallery?: MenuGalleryItemDoc[];
+  drinkGallery?: MenuGalleryItemDoc[];
   eventsImage?: SanityImage;
   eventsEyebrow?: string;
   eventsTitle?: string;
@@ -71,6 +78,28 @@ type NhaHangPageData = {
   quoteText?: string;
   quoteCite?: string;
 };
+
+function toGalleryImages(
+  items: MenuGalleryItemDoc[] | undefined,
+  fallbackLabel: string
+): RestaurantGalleryImage[] {
+  return (items ?? []).flatMap<RestaurantGalleryImage>(
+    ({ name, image }) => {
+      if (!image?.asset) return [];
+      const label = name || fallbackLabel;
+      // Sanity asset ids end with the pixel size, e.g. "image-<hash>-1646x3368-jpg".
+      const [, width, height] = image.asset._ref?.match(/-(\d+)x(\d+)-/) ?? [];
+      return [
+        {
+          src: urlFor(image).width(1600).fit("max").quality(80).url(),
+          alt: label,
+          label,
+          aspectRatio: width && height ? Number(width) / Number(height) : undefined,
+        },
+      ];
+    }
+  );
+}
 
 export default async function NhaHangPage() {
   const data = await client.fetch<NhaHangPageData | null>(NHA_HANG_QUERY);
@@ -91,35 +120,29 @@ export default async function NhaHangPage() {
     data?.introBody ||
     "Nhà hàng tại Lá Dao không chỉ là nơi để ăn; đó là không gian nơi những nét mộc mạc của vùng cao gặp gỡ kỹ nghệ ẩm thực tinh tế. Chúng tôi nhập nguyên liệu trực tiếp từ nông dân người H'mông và Dao Đỏ địa phương, đảm bảo từng loại thảo mộc, rau củ và thịt đều mang trọn vẹn tinh túy thực sự của vùng đất mờ sương.";
 
+  const spaceTitle = data?.spaceTitle || "Không gian nhà hàng";
+  const spacePhotos = (data?.spacePhotos ?? []).flatMap<MosaicPhoto>(({ alt, image }) =>
+    image?.asset
+      ? [
+          {
+            src: urlFor(image).width(2400).fit("max").quality(80).url(),
+            alt: alt || "Không gian nhà hàng Lá Dao",
+          },
+        ]
+      : []
+  );
+
   const menuSectionEyebrow = data?.menuSectionEyebrow || "Lựa chọn hiện tại";
   const menuSectionTitle = data?.menuSectionTitle || "Thực đơn theo mùa";
   const menuSectionDesc =
     data?.menuSectionDesc ||
     "Khám phá các dịch vụ hàng ngày của chúng tôi. Chúng tôi luôn cập nhật thực đơn vật lý với những nông sản tươi ngon nhất từ đỉnh núi.";
-  const menuCategories =
-    data?.menuCategories && data.menuCategories.length > 0
-      ? data.menuCategories
-      : FALLBACK_MENU_CATEGORIES;
 
   const eventsImageUrl = data?.eventsImage
     ? urlFor(data.eventsImage).width(1200).quality(80).url()
     : FALLBACK_EVENTS_IMAGE_URL;
-  const galleryImages = (data?.menuGallery ?? []).flatMap<RestaurantGalleryImage>(
-    ({ name, image }) => {
-      if (!image?.asset) return [];
-      const label = name || "Món ăn Lá Dao";
-      // Sanity asset ids end with the pixel size, e.g. "image-<hash>-1646x3368-jpg".
-      const [, width, height] = image.asset._ref?.match(/-(\d+)x(\d+)-/) ?? [];
-      return [
-        {
-          src: urlFor(image).width(1600).fit("max").quality(80).url(),
-          alt: label,
-          label,
-          aspectRatio: width && height ? Number(width) / Number(height) : undefined,
-        },
-      ];
-    }
-  );
+  const galleryImages = toGalleryImages(data?.menuGallery, "Món ăn Lá Dao");
+  const drinkImages = toGalleryImages(data?.drinkGallery, "Đồ uống Lá Dao");
   const fallbackGalleryImages: RestaurantGalleryImage[] = [
     {
       src: heroImageUrl,
@@ -181,21 +204,27 @@ export default async function NhaHangPage() {
       </section>
 
       {/* Intro */}
-      <section className="mx-auto max-w-[1280px] grid grid-cols-1 gap-gutter items-center px-margin-mobile py-16 md:grid-cols-2 md:py-28 md:px-margin-desktop">
-        <div>
-          <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-secondary">
-            {introEyebrow}
-          </span>
-          <h2 className="font-serif text-3xl md:text-4xl text-primary mb-4 md:mb-8 leading-tight">
-            {introTitle}
-          </h2>
-        </div>
-        <div>
-          <p className="text-on-surface-variant leading-relaxed whitespace-pre-line">
-            {introBody}
-          </p>
-        </div>
+      <section className="mx-auto max-w-3xl px-margin-mobile pb-10 pt-16 text-center md:pb-16 md:pt-28">
+        <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-secondary">
+          {introEyebrow}
+        </span>
+        <h2 className="mb-5 text-balance font-serif text-3xl leading-tight text-primary md:mb-6 md:text-4xl">
+          {introTitle}
+        </h2>
+        <p className="whitespace-pre-line text-pretty leading-relaxed text-on-surface-variant">
+          {introBody}
+        </p>
       </section>
+
+      {/* Space */}
+      {spacePhotos.length > 0 && (
+        <section className="mx-auto max-w-[1280px] px-margin-mobile pb-16 md:px-margin-desktop md:pb-28">
+          {/* <h2 className="mb-8 font-serif text-3xl leading-tight text-primary md:mb-12 md:text-4xl">
+            {spaceTitle}
+          </h2> */}
+          <PhotoMosaic photos={spacePhotos} />
+        </section>
+      )}
 
       {/* Menu */}
       <section id="menu" className="bg-surface-container-low py-16 md:py-28">
@@ -211,9 +240,14 @@ export default async function NhaHangPage() {
               {menuSectionDesc}
             </p>
           </div>
-          <MenuTabs categories={menuCategories} />
-          <RestaurantImageGallery
-            images={galleryImages.length > 0 ? galleryImages : fallbackGalleryImages}
+          <MenuGalleryTabs
+            galleries={[
+              {
+                title: "Menu món ăn",
+                images: galleryImages.length > 0 ? galleryImages : fallbackGalleryImages,
+              },
+              { title: "Menu đồ uống", images: drinkImages },
+            ]}
           />
         </div>
       </section>

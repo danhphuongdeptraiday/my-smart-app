@@ -8,7 +8,6 @@ import { urlFor } from "@/sanity/image";
 import type { Image as SanityImage } from "sanity";
 import {
   FALLBACK_HERO_SLIDES,
-  FALLBACK_PHILOSOPHY_IMAGE_URL,
   FALLBACK_RESTAURANT_IMAGE_URL,
   FALLBACK_SPA_IMAGE_URL,
   FALLBACK_HOMESTAY_IMAGE_URL,
@@ -21,11 +20,10 @@ const HOME_QUERY = `*[_type == "homePage"][0]{
   heroSubtitle,
   heroPrimaryButtonLabel,
   heroSecondaryButtonLabel,
-  philosophyEyebrow,
   philosophyTitle,
   philosophyBody,
-  philosophyQuote,
   philosophyImage,
+  philosophyPoints,
   servicesSectionTitle,
   serviceRestaurant,
   serviceSpa,
@@ -65,10 +63,9 @@ type HomePageData = {
   heroSubtitle?: string;
   heroPrimaryButtonLabel?: string;
   heroSecondaryButtonLabel?: string;
-  philosophyEyebrow?: string;
   philosophyTitle?: string;
   philosophyBody?: string;
-  philosophyQuote?: string;
+  philosophyPoints?: { title: string; body: string }[];
   philosophyImage?: SanityImage;
   servicesSectionTitle?: string;
   serviceRestaurant?: ServiceRestaurantDoc;
@@ -93,17 +90,6 @@ export default async function HomePage() {
     "Lá Dao là một tổ hợp du lịch bao gồm Spa, Nhà hàng và Homestay tại Tả Van - Sa Pa";
   const heroPrimaryButtonLabel = data?.heroPrimaryButtonLabel || "Đặt phòng ngay";
   const heroSecondaryButtonLabel = data?.heroSecondaryButtonLabel || "Khám phá Sapa";
-
-  const philosophyEyebrow = data?.philosophyEyebrow || "Triết lý của chúng tôi";
-  const philosophyTitle = data?.philosophyTitle || "Di sản Sống của sự Chữa lành";
-  const philosophyBody =
-    data?.philosophyBody ||
-    "Lá Dao không chỉ là một điểm đến; đó là cầu nối giữa trí tuệ cổ xưa của người Dao Đỏ và sự sang trọng hiện đại. Chúng tôi tạo ra một không gian nơi hương thơm của thảo mộc và vẻ hùng vĩ của dãy Hoàng Liên Sơn hội tụ để xoa dịu tâm hồn bạn.";
-  const philosophyQuote =
-    data?.philosophyQuote || "Giữa làn sương núi, chúng tôi tìm thấy sự tĩnh tại của tâm hồn.";
-  const philosophyImageUrl = data?.philosophyImage
-    ? urlFor(data.philosophyImage).width(1000).quality(80).url()
-    : FALLBACK_PHILOSOPHY_IMAGE_URL;
 
   const servicesSectionTitle = data?.servicesSectionTitle || "Các Dịch vụ tại Thánh đường";
 
@@ -170,33 +156,45 @@ export default async function HomePage() {
       </section>
 
       {/* Philosophy */}
-      <section className="px-margin-mobile py-20 md:py-32 md:px-margin-desktop">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-12 md:grid-cols-2 md:gap-gutter">
-          <div>
-            <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-secondary">
-              {philosophyEyebrow}
-            </span>
-            <h2 className="font-serif text-3xl md:text-4xl text-primary mb-8">
-              {philosophyTitle}
+      {data?.philosophyBody && (
+        <section className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 px-margin-mobile py-20 md:grid-cols-12 md:gap-16 md:px-margin-desktop md:py-32">
+          <div className="md:col-span-5">
+            <h2 className="mb-5 text-balance font-serif text-3xl leading-tight text-primary md:mb-6 md:text-4xl">
+              {data.philosophyTitle}
             </h2>
-            <p className="text-on-surface-variant leading-relaxed mb-6 whitespace-pre-line">
-              {philosophyBody}
+            <p className="whitespace-pre-line text-pretty leading-relaxed text-on-surface-variant">
+              {data.philosophyBody}
             </p>
-            <p className="border-l-2 border-secondary/30 pl-6 italic text-on-surface-variant text-sm">
-              &ldquo;{philosophyQuote}&rdquo;
-            </p>
+            <dl className="mt-8 divide-y divide-outline-variant border-y border-outline-variant">
+              {(data.philosophyPoints ?? []).map((point) => (
+                <div key={point.title} className="py-5">
+                  <dt className="mb-1 font-serif text-xl text-primary">{point.title}</dt>
+                  <dd className="text-pretty leading-relaxed text-on-surface-variant">
+                    {point.body}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <Link
+              href="/about"
+              className="mt-8 inline-block border-b border-secondary pb-1 text-sm text-secondary transition-colors hover:border-primary hover:text-primary"
+            >
+              Tìm hiểu về Lá Dao
+            </Link>
           </div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded shadow-2xl">
-            <Image
-              src={philosophyImageUrl}
-              alt={philosophyTitle}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
-      </section>
+          {data.philosophyImage?.asset && (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-lg md:col-span-7">
+              <Image
+                src={urlFor(data.philosophyImage).width(1600).fit("max").quality(80).url()}
+                alt="Lá Dao nhìn từ trên cao, mái phủ dây leo giữa cây xanh bản Tả Van"
+                fill
+                sizes="(min-width: 768px) 58vw, 133vw"
+                className="object-cover"
+              />
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Services bento */}
       <section className="bg-surface-container-low px-margin-mobile py-20 md:py-32 md:px-margin-desktop">

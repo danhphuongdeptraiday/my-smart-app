@@ -67,18 +67,11 @@ export const homePage = defineType({
 
     // Philosophy
     defineField({
-      name: "philosophyEyebrow",
-      title: "Nhãn nhỏ",
-      type: "string",
-      group: "philosophy",
-      initialValue: "Triết lý của chúng tôi",
-    }),
-    defineField({
       name: "philosophyTitle",
       title: "Tiêu đề",
       type: "string",
       group: "philosophy",
-      initialValue: "Di sản Sống của sự Chữa lành",
+      initialValue: "Sức sống từ thiên nhiên",
     }),
     defineField({
       name: "philosophyBody",
@@ -87,15 +80,34 @@ export const homePage = defineType({
       rows: 5,
       group: "philosophy",
       initialValue:
-        "Lá Dao không chỉ là một điểm đến; đó là cầu nối giữa trí tuệ cổ xưa của người Dao Đỏ và sự sang trọng hiện đại. Chúng tôi tạo ra một không gian nơi hương thơm của thảo mộc và vẻ hùng vĩ của dãy Hoàng Liên Sơn hội tụ để xoa dịu tâm hồn bạn.",
+        "“Sức sống từ thiên nhiên” là lời mời gọi nhẹ nhàng đưa bạn về với sự bình yên, gói gọn tinh hoa thảo mộc trị liệu thư giãn của người Dao Đỏ giữa núi rừng Sa Pa.",
     }),
     defineField({
-      name: "philosophyQuote",
-      title: "Trích dẫn",
-      type: "text",
-      rows: 2,
+      name: "philosophyPoints",
+      title: "Các ý chính",
+      type: "array",
       group: "philosophy",
-      initialValue: "Giữa làn sương núi, chúng tôi tìm thấy sự tĩnh tại của tâm hồn.",
+      of: [
+        {
+          type: "object",
+          name: "philosophyPoint",
+          fields: [
+            defineField({
+              name: "title",
+              title: "Tiêu đề",
+              type: "string",
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: "body",
+              title: "Nội dung",
+              type: "text",
+              rows: 3,
+              validation: (Rule) => Rule.required(),
+            }),
+          ],
+        },
+      ],
     }),
     defineField({
       name: "philosophyImage",

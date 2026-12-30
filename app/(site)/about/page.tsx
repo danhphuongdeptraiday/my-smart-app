@@ -1,37 +1,25 @@
 import Image from "next/image";
+import Link from "next/link";
 import QuoteSection from "@/components/QuoteSection";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import { client } from "@/sanity/client";
 import { urlFor } from "@/sanity/image";
 import type { Image as SanityImage } from "sanity";
-import {
-  FALLBACK_HERO_IMAGE_URL,
-  FALLBACK_TAL_VAN_IMAGE_URL,
-  FALLBACK_BEAUTY_IMAGE_URL,
-  FALLBACK_CULTURE_HMONG_IMAGE_URL,
-  FALLBACK_CULTURE_DAO_IMAGE_URL,
-  FALLBACK_CULTURE_GIAY_IMAGE_URL,
-  FALLBACK_EXPLORE_SPOTS,
-  FALLBACK_STORY_BLOCKS,
-} from "@/data/fallbacks/about";
 
 const GIOI_THIEU_QUERY = `*[_type == "gioiThieuPage"][0]{
   heroImage,
   heroTitle,
   heroSubtitle,
-  talVanEyebrow,
   talVanTitle,
   talVanIntro,
   talVanImage,
   beautyBody,
-  beautyImage,
   cultureSectionTitle,
   cultureHmong,
   cultureDao,
   cultureGiay,
   exploreSectionTitle,
   exploreSpots,
-  storyEyebrow,
   storyTitle,
   storyIntro,
   storyBlocks,
@@ -48,18 +36,23 @@ type CultureDoc = {
   craftName?: string;
   desc?: string;
   image?: SanityImage;
+  credit?: string;
+  creditUrl?: string;
 };
 
 type ExploreSpotDoc = {
   title: string;
   desc?: string;
   image?: SanityImage;
+  credit?: string;
+  creditUrl?: string;
 };
 
 type StoryBlockDoc = {
   label: string;
   body: string;
   image?: SanityImage;
+  link?: string;
 };
 
 type StaffMemberDoc = {
@@ -80,19 +73,16 @@ type GioiThieuPageData = {
   heroImage?: SanityImage;
   heroTitle?: string;
   heroSubtitle?: string;
-  talVanEyebrow?: string;
   talVanTitle?: string;
   talVanIntro?: string;
   talVanImage?: SanityImage;
   beautyBody?: string;
-  beautyImage?: SanityImage;
   cultureSectionTitle?: string;
   cultureHmong?: CultureDoc;
   cultureDao?: CultureDoc;
   cultureGiay?: CultureDoc;
   exploreSectionTitle?: string;
   exploreSpots?: ExploreSpotDoc[];
-  storyEyebrow?: string;
   storyTitle?: string;
   storyIntro?: string;
   storyBlocks?: StoryBlockDoc[];
@@ -104,87 +94,33 @@ type GioiThieuPageData = {
   reviews?: CustomerReviewDoc[];
 };
 
+const imageUrl = (image: SanityImage, width: number) =>
+  urlFor(image).width(width).fit("max").quality(80).url();
+
+function PhotoCredit({ credit, url }: { credit?: string; url?: string }) {
+  if (!credit) return null;
+  const text = `Ảnh minh hoạ: ${credit}`;
+  return (
+    <p className="mt-3 text-xs text-on-surface-variant">
+      {url ? (
+        <a href={url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+          {text}
+        </a>
+      ) : (
+        text
+      )}
+    </p>
+  );
+}
+
 export default async function GioiThieuPage() {
   const data = await client.fetch<GioiThieuPageData | null>(GIOI_THIEU_QUERY);
 
-  const heroImageUrl = data?.heroImage
-    ? urlFor(data.heroImage).width(1920).quality(80).url()
-    : FALLBACK_HERO_IMAGE_URL;
-  const heroTitle = data?.heroTitle || "Về Lá Dao";
-  const heroSubtitle =
-    data?.heroSubtitle ||
-    "Câu chuyện về bản Tả Van và hành trình xây dựng nên Lá Dao — nơi văn hoá bản địa và sự chữa lành hoà quyện làm một.";
-
-  const talVanEyebrow = data?.talVanEyebrow || "Bản Tả Van, Sa Pa";
-  const talVanTitle = data?.talVanTitle || "Ngôi làng cổ giữa thung lũng Mường Hoa";
-  const talVanIntro =
-    data?.talVanIntro ||
-    "Bản Tả Van là ngôi làng cổ xinh đẹp cách trung tâm Sa Pa khoảng 12 km, nổi tiếng với thung lũng Mường Hoa thơ mộng và những thửa ruộng bậc thang tuyệt đẹp.\n\nNơi đây là địa bàn sinh sống lâu đời của đồng bào các dân tộc, trong đó chủ yếu là người H'Mông, người Dao và Giáy, tạo nên một bức tranh giao thoa văn hóa đặc sắc.";
-  const talVanImageUrl = data?.talVanImage
-    ? urlFor(data.talVanImage).width(1000).quality(80).url()
-    : FALLBACK_TAL_VAN_IMAGE_URL;
-
-  const beautyBody =
-    data?.beautyBody ||
-    "Vẻ đẹp của bản Tả Van hiện lên như một bức tranh đầy thơ mộng của Thung Lũng Mường Hoa, nơi con người và thiên nhiên hòa quyện làm một. Đập vào mắt du khách là những thửa ruộng bậc thang uốn lượn mềm mại, thay màu áo mới theo từng mùa. Thấp thoáng giữa làn sương mờ ảo là dòng suối Mường Hoa róc rách chảy qua những hòn đá cuội. Đến với Tả Van, ta như được trút bỏ mọi muộn phiền để đắm mình vào không gian yên bình, hít hà không khí trong lành.";
-  const beautyImageUrl = data?.beautyImage
-    ? urlFor(data.beautyImage).width(1000).quality(80).url()
-    : FALLBACK_BEAUTY_IMAGE_URL;
-
-  const cultureSectionTitle = data?.cultureSectionTitle || "Giao thoa văn hoá ba dân tộc";
-  const cultureCards = [
-    {
-      key: "hmong",
-      ethnicName: data?.cultureHmong?.ethnicName || "H'Mông",
-      craftName: data?.cultureHmong?.craftName || "Vẽ sáp ong",
-      desc:
-        data?.cultureHmong?.desc ||
-        "Vẽ sáp ong là nghệ thuật thủ công truyền thống sử dụng sáp nóng vẽ hoa văn lên vải trước khi nhuộm chàm, tạo nên những họa tiết sắc nét mang đậm bản sắc văn hóa của người H'Mông.",
-      imageUrl: data?.cultureHmong?.image
-        ? urlFor(data.cultureHmong.image).width(800).quality(80).url()
-        : FALLBACK_CULTURE_HMONG_IMAGE_URL,
-    },
-    {
-      key: "dao",
-      ethnicName: data?.cultureDao?.ethnicName || "Dao",
-      craftName: data?.cultureDao?.craftName || "Tắm lá thuốc",
-      desc:
-        data?.cultureDao?.desc ||
-        "Tắm lá thuốc là nét văn hóa y học độc đáo của người Dao đỏ, sử dụng bài thuốc từ hàng chục loại thảo mộc rừng giúp thải độc, lưu thông khí huyết và phục hồi sức khỏe.",
-      imageUrl: data?.cultureDao?.image
-        ? urlFor(data.cultureDao.image).width(800).quality(80).url()
-        : FALLBACK_CULTURE_DAO_IMAGE_URL,
-    },
-    {
-      key: "giay",
-      ethnicName: data?.cultureGiay?.ethnicName || "Giáy",
-      craftName: data?.cultureGiay?.craftName || "Giã bánh dày",
-      desc:
-        data?.cultureGiay?.desc ||
-        "Giã bánh dày là nét đẹp văn hóa truyền thống của người Giáy, trong đó xôi nếp nương chín nóng được giã nhuyễn trong cối đá để tạo thành khối bột mịn, dẻo thơm, dùng làm lễ vật cúng tổ tiên và thết đãi khách quý.",
-      imageUrl: data?.cultureGiay?.image
-        ? urlFor(data.cultureGiay.image).width(800).quality(80).url()
-        : FALLBACK_CULTURE_GIAY_IMAGE_URL,
-    },
-  ];
-
-  const exploreSectionTitle = data?.exploreSectionTitle || "Toạ độ khám phá tại Tả Van";
-  const exploreSpots =
-    data?.exploreSpots && data.exploreSpots.length > 0
-      ? data.exploreSpots.map((spot) => ({
-          title: spot.title,
-          desc: spot.desc,
-          imageUrl: spot.image ? urlFor(spot.image).width(900).quality(80).url() : "",
-        }))
-      : FALLBACK_EXPLORE_SPOTS;
-
-  const storyEyebrow = data?.storyEyebrow || "Câu chuyện Lá Dao";
-  const storyTitle = data?.storyTitle || "Nơi mọi mệt mỏi được trút lại phía sau";
-  const storyIntro =
-    data?.storyIntro ||
-    "Có những nơi, chỉ cần bạn vừa chạm bước qua cánh cửa, mọi mệt mỏi đường dài bỗng chốc được trút bỏ lại phía sau. Lá Dao Spa ở bản Tả Van đối với tôi chính là một nơi như thế.";
-  const storyBlocks =
-    data?.storyBlocks && data.storyBlocks.length > 0 ? data.storyBlocks : FALLBACK_STORY_BLOCKS;
+  const cultures = [data?.cultureHmong, data?.cultureDao, data?.cultureGiay].filter(
+    (culture): culture is CultureDoc => Boolean(culture?.craftName)
+  );
+  const exploreSpots = data?.exploreSpots ?? [];
+  const storyBlocks = data?.storyBlocks ?? [];
 
   const missionTitle = data?.missionTitle || "Sứ mệnh và giá trị của Lá Dao";
   const missionBody = data?.missionBody;
@@ -198,171 +134,169 @@ export default async function GioiThieuPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative h-[70vh] md:h-[80vh] w-full overflow-hidden flex items-center justify-center text-center">
-        <Image
-          src={heroImageUrl}
-          alt={heroTitle}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-black/45" />
-        <div className="relative z-10 mx-auto max-w-2xl px-margin-mobile text-white md:px-margin-desktop">
-          <h1 className="font-serif text-4xl md:text-6xl mb-4 md:mb-6">{heroTitle}</h1>
-          <p className="text-white/90 text-base md:text-lg">{heroSubtitle}</p>
-        </div>
-      </section>
-
-      {/* Tả Van intro */}
-      <section className="mx-auto max-w-[1280px] grid grid-cols-1 gap-gutter items-center px-margin-mobile py-16 md:grid-cols-2 md:py-28 md:px-margin-desktop">
-        <div>
-          <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-secondary">
-            {talVanEyebrow}
-          </span>
-          <h2 className="font-serif text-3xl md:text-4xl text-primary mb-6 leading-tight">
-            {talVanTitle}
-          </h2>
-          <p className="text-on-surface-variant leading-relaxed whitespace-pre-line">
-            {talVanIntro}
-          </p>
-        </div>
-        <div className="relative aspect-[4/5] overflow-hidden rounded shadow-2xl">
+      <section className="relative flex h-[70vh] w-full items-end overflow-hidden bg-primary md:h-[85vh]">
+        {data?.heroImage?.asset && (
           <Image
-            src={talVanImageUrl}
-            alt={talVanTitle}
+            src={imageUrl(data.heroImage, 2400)}
+            alt="Mặt tiền Lá Dao với mái phủ dây leo xanh"
             fill
-            sizes="(min-width: 768px) 50vw, 100vw"
+            priority
+            // On phones the wide photo is cropped to a tall frame, so it needs extra pixels.
+            sizes="(min-width: 768px) 100vw, 230vw"
             className="object-cover"
           />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-margin-mobile pb-12 text-white md:px-margin-desktop md:pb-20">
+          <h1 className="mb-4 font-serif text-3xl leading-tight md:mb-6 md:text-5xl">
+            {data?.heroTitle || "Về Lá Dao"}
+          </h1>
+          {data?.heroSubtitle && (
+            <p className="max-w-xl text-sm leading-relaxed text-white/90 md:text-base">
+              {data.heroSubtitle}
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Beauty of Tả Van */}
-      <section className="bg-surface-container-low px-margin-mobile py-16 md:py-28 md:px-margin-desktop">
-        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-gutter items-center md:grid-cols-2">
-          <div className="relative aspect-[4/5] overflow-hidden rounded shadow-2xl md:order-2">
-            <Image
-              src={beautyImageUrl}
-              alt="Vẻ đẹp bản Tả Van"
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
+      {/* Tả Van */}
+      <section className="bg-surface-container-low py-16 md:py-28">
+        <div className="mx-auto max-w-[1280px] px-margin-mobile md:px-margin-desktop">
+          <div className="mb-10 grid grid-cols-1 gap-6 md:mb-16 md:grid-cols-12 md:gap-16">
+            <h2 className="text-balance font-serif text-3xl leading-tight text-primary md:col-span-5 md:text-4xl">
+              {data?.talVanTitle}
+            </h2>
+            <div className="space-y-6 whitespace-pre-line text-pretty leading-relaxed text-on-surface-variant md:col-span-7">
+              <p>{data?.talVanIntro}</p>
+              {data?.beautyBody && <p>{data.beautyBody}</p>}
+            </div>
           </div>
-          <p className="font-serif text-xl md:text-2xl text-primary leading-relaxed md:order-1">
-            {beautyBody}
-          </p>
+          {data?.talVanImage?.asset && (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-lg md:aspect-[2/1]">
+              <Image
+                src={imageUrl(data.talVanImage, 2400)}
+                alt="Thung lũng Mường Hoa và ruộng bậc thang nhìn từ sân Lá Dao"
+                fill
+                sizes="(min-width: 1280px) 1152px, 133vw"
+                className="object-cover"
+              />
+            </div>
+          )}
         </div>
       </section>
 
       {/* Culture */}
-      <section className="px-margin-mobile py-16 md:py-28 md:px-margin-desktop">
-        <div className="mx-auto max-w-[1280px]">
-          <div className="mb-12 text-center md:mb-16">
-            <h2 className="font-serif text-3xl md:text-4xl text-primary">{cultureSectionTitle}</h2>
-            <div className="mx-auto mt-6 h-1 w-24 bg-secondary" />
-          </div>
-          <div className="grid grid-cols-1 gap-gutter md:grid-cols-3">
-            {cultureCards.map((card) => (
-              <div key={card.key} className="bg-surface-container-low">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <Image
-                    src={card.imageUrl}
-                    alt={`${card.craftName} — người ${card.ethnicName}`}
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="p-6">
-                  <span className="mb-2 block text-xs uppercase tracking-widest text-secondary">
-                    Người {card.ethnicName}
-                  </span>
-                  <h3 className="font-serif text-xl text-primary mb-3">{card.craftName}</h3>
-                  <p className="text-sm text-on-surface-variant leading-relaxed">{card.desc}</p>
-                </div>
+      {cultures.length > 0 && (
+        <section className="mx-auto max-w-[1280px] px-margin-mobile py-16 md:px-margin-desktop md:py-28">
+          <h2 className="mb-10 text-center font-serif text-3xl text-primary md:mb-16 md:text-4xl">
+            {data?.cultureSectionTitle}
+          </h2>
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-gutter">
+            {cultures.map((culture) => (
+              <div key={culture.craftName}>
+                {culture.image?.asset && (
+                  <div className="relative mb-5 aspect-[4/3] overflow-hidden rounded-lg">
+                    <Image
+                      src={imageUrl(culture.image, 1200)}
+                      alt={culture.craftName ?? ""}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <h3 className="mb-1 font-serif text-2xl text-primary">{culture.craftName}</h3>
+                <p className="mb-3 text-sm text-secondary">Người {culture.ethnicName}</p>
+                <p className="text-pretty leading-relaxed text-on-surface-variant">{culture.desc}</p>
+                <PhotoCredit credit={culture.credit} url={culture.creditUrl} />
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Explore spots */}
-      <section className="bg-surface-container-low px-margin-mobile py-16 md:py-28 md:px-margin-desktop">
-        <div className="mx-auto max-w-[1280px]">
-          <div className="mb-12 text-center md:mb-16">
-            <h2 className="font-serif text-3xl md:text-4xl text-primary">{exploreSectionTitle}</h2>
-          </div>
-          <div className="grid grid-cols-1 gap-gutter md:grid-cols-2">
-            {exploreSpots.map((spot) => (
-              <div key={spot.title} className="group relative aspect-[4/3] overflow-hidden rounded">
-                <Image
-                  src={spot.imageUrl}
-                  alt={spot.title}
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute bottom-0 p-6 md:p-8 text-white">
-                  <h3 className="font-serif text-xl md:text-2xl mb-2">{spot.title}</h3>
-                  {spot.desc && (
-                    <p className="max-w-md text-sm text-white/85 leading-relaxed">{spot.desc}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Lá Dao story */}
-      <section className="px-margin-mobile py-16 md:py-28 md:px-margin-desktop">
-        <div className="mx-auto max-w-[900px]">
-          <div className="mb-12 text-center md:mb-16">
-            <span className="mb-4 block text-xs uppercase tracking-[0.2em] text-secondary">
-              {storyEyebrow}
-            </span>
-            <h2 className="font-serif text-3xl md:text-4xl text-primary mb-6">{storyTitle}</h2>
-            <p className="font-serif text-lg md:text-xl italic text-on-surface-variant leading-relaxed">
-              {storyIntro}
-            </p>
-          </div>
-
-          <div className="space-y-12 md:space-y-16">
-            {storyBlocks.map((block) => {
-              const imageUrl = block.image ? urlFor(block.image).width(900).quality(80).url() : null;
-              return (
-                <div
-                  key={block.label}
-                  className={imageUrl ? "grid grid-cols-1 gap-gutter items-center md:grid-cols-2" : ""}
-                >
-                  {imageUrl && (
-                    <div className="relative aspect-[4/3] overflow-hidden rounded">
+      {exploreSpots.length > 0 && (
+        <section className="bg-surface-container-low py-16 md:py-28">
+          <div className="mx-auto max-w-[1280px] px-margin-mobile md:px-margin-desktop">
+            <h2 className="mb-10 text-center font-serif text-3xl text-primary md:mb-16 md:text-4xl">
+              {data?.exploreSectionTitle}
+            </h2>
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-gutter">
+              {exploreSpots.map((spot) => (
+                <div key={spot.title}>
+                  {spot.image?.asset && (
+                    <div className="relative mb-5 aspect-[3/2] overflow-hidden rounded-lg">
                       <Image
-                        src={imageUrl}
-                        alt={block.label}
+                        src={imageUrl(spot.image, 1600)}
+                        alt={spot.title}
                         fill
                         sizes="(min-width: 768px) 50vw, 100vw"
                         className="object-cover"
                       />
                     </div>
                   )}
-                  <div>
-                    <h4 className="mb-3 text-xs uppercase tracking-widest text-secondary">
-                      {block.label}
-                    </h4>
-                    <p className="text-on-surface-variant leading-relaxed whitespace-pre-line">
-                      {block.body}
-                    </p>
-                  </div>
+                  <h3 className="mb-3 font-serif text-2xl text-primary">{spot.title}</h3>
+                  {spot.desc && (
+                    <p className="text-pretty leading-relaxed text-on-surface-variant">{spot.desc}</p>
+                  )}
+                  <PhotoCredit credit={spot.credit} url={spot.creditUrl} />
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* Lá Dao story */}
+      {storyBlocks.length > 0 && (
+        <section className="mx-auto max-w-[1280px] px-margin-mobile py-16 md:px-margin-desktop md:py-28">
+          <div className="mx-auto mb-12 max-w-3xl text-center md:mb-20">
+            <h2 className="mb-5 text-balance font-serif text-3xl leading-tight text-primary md:mb-6 md:text-4xl">
+              {data?.storyTitle}
+            </h2>
+            <p className="text-pretty leading-relaxed text-on-surface-variant">{data?.storyIntro}</p>
+          </div>
+          <div className="space-y-14 md:space-y-20">
+            {storyBlocks.map((block, index) => (
+              <div
+                key={block.label}
+                className="grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-16"
+              >
+                {block.image?.asset && (
+                  <div
+                    className={`relative aspect-[4/3] overflow-hidden rounded-lg md:col-span-7 ${
+                      index % 2 === 1 ? "md:order-2" : ""
+                    }`}
+                  >
+                    <Image
+                      src={imageUrl(block.image, 1600)}
+                      alt={`${block.label} Lá Dao`}
+                      fill
+                      sizes="(min-width: 768px) 58vw, 133vw"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="md:col-span-5">
+                  <h3 className="mb-4 font-serif text-2xl text-primary md:text-3xl">{block.label}</h3>
+                  <p className="whitespace-pre-line text-pretty leading-relaxed text-on-surface-variant">
+                    {block.body}
+                  </p>
+                  {block.link && (
+                    <Link
+                      href={block.link}
+                      className="mt-6 inline-block border-b border-secondary pb-1 text-sm text-secondary transition-colors hover:border-primary hover:text-primary"
+                    >
+                      Xem trang {block.label}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Mission — only shown once filled in via Sanity */}
       {missionBody && (

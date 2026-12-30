@@ -5,9 +5,6 @@ export const FALLBACK_HERO_SLIDES = [
   },
 ];
 
-export const FALLBACK_PHILOSOPHY_IMAGE_URL =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuAwIIlXQOcwzomWrwv28OV1Lo9GRXH32zQxLoLObZJBX6hcJXYZ4QgRzIqTH4mK-6IdUmkQQvrBkWrlrADIEpMQuugKAvgCRaSUfL4CwcI4Gl3H5p67zB4wftMlHWfTVm4Y1tOU5M6uD23j113EAvSmUZrQlZQXYI7yLolNOLBoHPPthhf4hbXYCMItCC86tZDviTT_UEmAzOwXtRibwxmTRM90GkUcbNEIEie23JInV022oeATUM-MQCp_JAkh0LEGm167t29i6n4C";
-
 export const FALLBACK_RESTAURANT_IMAGE_URL =
   "https://lh3.googleusercontent.com/aida-public/AB6AXuD1cMovSoI8Zcm5-Q8Uph3I0DBgRPCGGKBrWdakYoVPkyIswiblIKpfr1bWubgPWlZfc7G7yTiLP_yDzZSEhOe-KcNJ3guITbt0qb_RmPLfG2Qd8e3cFsm0sEZwaBva7O0BjHfID8k9oUeyLg3Kf-v8xJBJlG2Y2T2xQs3Q80rQLnwx6BgSrQ2tNg4vYkVzq5N-2r-VwIMylRIyogw_ADMoYCxPOhsYkWfqlYHQG4LZsc4q-ql-IDhiaE12gAq-L5xan2bpXc5SVxvn";
 

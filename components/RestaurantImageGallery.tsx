@@ -32,8 +32,10 @@ const PHONE_QUERY = "(max-width: 767px)";
 
 
 export default function RestaurantImageGallery({
+  title,
   images,
 }: {
+  title: string;
   images: RestaurantGalleryImage[];
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -128,13 +130,10 @@ export default function RestaurantImageGallery({
 
   return (
     <>
-      <div className="mt-16 md:mt-20">
-        <div className="mb-6 text-center">
-          <h3 className="font-serif text-2xl text-primary md:text-3xl">Hình ảnh menu</h3>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            Lướt ngang để xem, chạm vào món để phóng to
-          </p>
-        </div>
+      <div>
+        <p className="mb-6 text-center text-sm text-on-surface-variant">
+          Lướt ngang để xem, chạm vào món để phóng to
+        </p>
         <div
           style={{ "--ratio": aspectRatio } as CSSProperties}
           className="relative -mx-margin-mobile md:mx-auto md:w-[min(100%-9rem,100svh*var(--ratio))]"
@@ -202,7 +201,7 @@ export default function RestaurantImageGallery({
       {isOpen && (
         <dialog
           ref={dialogRef}
-          aria-label="Hình ảnh món ăn"
+          aria-label={title}
           onClose={() => {
             setIsOpen(false);
             // Leave the guest on the page they were just looking at.

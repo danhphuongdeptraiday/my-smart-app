@@ -23,6 +23,8 @@ export const exploreSpot = defineType({
       type: "image",
       options: { hotspot: true },
     }),
+    defineField({ name: "credit", title: "Nguồn ảnh (nếu là ảnh mượn)", type: "string" }),
+    defineField({ name: "creditUrl", title: "Link nguồn ảnh", type: "url" }),
   ],
   preview: {
     select: { title: "title", media: "image" },

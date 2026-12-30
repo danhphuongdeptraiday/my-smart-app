@@ -37,45 +37,6 @@ async function uploadImage(url: string, filename: string) {
   }
 }
 
-const ROOMS = [
-  {
-    title: "Bungalow riêng tư",
-    desc: "Nằm ở vị trí cao nhất, mang đến một giấc ngủ giữa những tầng mây với tầm nhìn ban công toàn cảnh.",
-    price: "Đặt ngay — từ $120",
-    size: "large",
-    accent: "primary",
-    imgUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuA0EKDcweEi5uyd0shHhgLrGZ9vQQNvzwwAeGpahYALhXYJEY7h6xGZddSjvS6lq0ShQFMyc1Up9vWXtX6CXKfq0uIaHKZBon_c3IDKDHBBeKJg8MHYpVRzjFvFTJ2DObj_V2AQhLKC6h3iu-1u9RyHImqtWFXE0oKAm5jbzFq0x-moLDDW1_2h8I5HD_sjKNvoq39ETI5rp1Jt_nD0ML7V_y9acR1tctB4RVlJjrjEIoqoNlwYsc6TxBDeTdWcP_HehZeITUYlhnXV",
-  },
-  {
-    title: "Ban công thông nhau",
-    desc: "Trải nghiệm bồn tắm thảo mộc tại phòng và các nghi thức hương liệu trị liệu.",
-    price: "Đặt ngay — từ $150",
-    size: "small",
-    accent: "secondary",
-    imgUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuDHm2OE9ePeNozV1znODU-1YBpWds5BS-txUGoZLZ7D2CNwkwgu8l7mHaT902gSZ4SWrAV6Hds4BtDcaeV3W8Eu-UcL_yu79CZ53kgWuTxcw8TJXxBQC4gOkJ3nAhr9ZFigUNeBRnj1vGxZ56ZTZ7B4LGAeu2R9LEA2laB-dvhwQzl3asCgWDIU06fz73MsKpqyFl74yo0VVxuAudKheGRcYq5CscdJ32-f6S-oIVdp2NrPTAlTP-M4feFKfEzTm6r8vUt8XTonUu63",
-  },
-  {
-    title: "Giường phụ",
-    desc: "Một không gian trú ẩn riêng tư được xây dựng bằng gỗ tái chế và lò sưởi bằng đá truyền thống.",
-    price: "Đặt ngay — từ $180",
-    size: "small",
-    accent: "tertiary",
-    imgUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuB8gP-v4z5tSrqEgdVxUX6YBnMDvua_Cvu77-wfjIu46xuLRL6LBWxOdqPZSz_-ImDiROb26qc4gPUarAOqLGweI9gzvSNC2vcLtx7UsOQhkjncsGpNh7eOwIzMO5JkSegi_Eqrclp1HTwyirvZcVMSYr_TeO80StnDMCicz-WWnzZYCF_V5bEMKLN8SEjE77sjF5cTEoI02BG19HGjk7nymcAnPOoRt6TlwqwgxT5IkZuh2E3Tj4YcaafIF4abw4FhXC3u_KMxAVAy",
-  },
-  {
-    title: "Gói Phòng & Spa",
-    desc: "Thiết kế tối giản hòa quyện cùng tầm nhìn thung lũng bao la. Hoàn hảo cho khách đi một mình.",
-    price: "Đặt ngay — từ $95",
-    size: "large",
-    accent: "outline",
-    imgUrl:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAsHIsHRHx8Al0CaeGzLioYHMYZJ5rznKmEo_MCdyVwvuloKLSJDEi51KJzmnTgqSH7ombmXeZdzjBw5ydEAXD9S4DGfREWGAufYvh8XR2Pf7ggvXyu64EiYsT_6St-YBjtBotS2uumY2WZdg0UhAQQ-qAg7FbYpquEk_Fk0kx3ZMOfzgFK6VzDB9J-hxow-qGRcesVK6AjsxBcLpIv79v7lekDMRTy864PgCjkNVZnWVIbI_u1t47Mkpc3I58xnA3K3RtbPrsFLNM3",
-  },
-];
-
 const MENU_ITEMS = [
   {
     label: "01 — Khai vị",
@@ -160,22 +121,6 @@ const PRICE_LIST = [
 ];
 
 async function main() {
-  console.log("→ Đang tải & upload ảnh phòng homestay...");
-  const rooms = [];
-  for (const room of ROOMS) {
-    const image = await uploadImage(room.imgUrl, `${room.title}.jpg`);
-    if (!image) continue;
-    rooms.push({
-      _key: room.title,
-      title: room.title,
-      desc: room.desc,
-      price: room.price,
-      size: room.size,
-      accent: room.accent,
-      image,
-    });
-  }
-
   console.log("→ Đang tải & upload ảnh thực đơn...");
   const menuItems = [];
   for (const item of MENU_ITEMS) {
@@ -206,7 +151,6 @@ async function main() {
   }));
 
   console.log("→ Đang ghi document vào Sanity...");
-  await client.createOrReplace({ _id: "homestayPage", _type: "homestayPage", rooms });
   await client.createOrReplace({ _id: "nhaHangPage", _type: "nhaHangPage", menuItems });
   await client.createOrReplace({ _id: "spaPage", _type: "spaPage", services, priceList });
 

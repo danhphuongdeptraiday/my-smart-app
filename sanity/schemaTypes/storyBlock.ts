@@ -9,7 +9,7 @@ export const storyBlock = defineType({
       name: "label",
       title: "Nhãn chủ đề",
       type: "string",
-      description: 'Ví dụ: "Không gian & Hương thơm"',
+      description: 'Ví dụ: "Spa"',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -24,6 +24,18 @@ export const storyBlock = defineType({
       title: "Ảnh (tuỳ chọn)",
       type: "image",
       options: { hotspot: true },
+    }),
+    defineField({
+      name: "link",
+      title: "Trang liên kết",
+      type: "string",
+      options: {
+        list: [
+          { title: "Spa", value: "/spa" },
+          { title: "Nhà hàng", value: "/restaurant" },
+          { title: "Homestay", value: "/homestay" },
+        ],
+      },
     }),
   ],
   preview: {
